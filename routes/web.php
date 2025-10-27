@@ -18,3 +18,7 @@ Route::get('test/about', function () {
 Route::get('test/contact', function () {
     return view('test.contact');
 });
+
+Route::get('roles', function () {
+    return view('roles.index');
+});
