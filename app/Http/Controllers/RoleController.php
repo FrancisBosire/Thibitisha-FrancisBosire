@@ -13,7 +13,10 @@ class RoleController extends Controller
      */
     public function index()
     {
-        //
+        //get all roles
+        $roles = Role::all();
+        //return the view with roles
+        return view('roles.index', compact('roles'));
     }
 
     /**

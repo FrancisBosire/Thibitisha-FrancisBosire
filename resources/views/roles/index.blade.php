@@ -40,14 +40,15 @@
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>1</td>
-                <td>admin</td>
-                <td>Administrator</td>
+              @foreach ($roles as $role) 
+                <tr>
+                <td>{{$role->id}}</td>
+                <td>{{$role->name}}</td>
+                <td>{{$role->description}}</td>
                 <td>
                   <span class="badge bg-success">2</span>
                 </td>
-                <td>September 12, 2025</td>
+                <td>{{date('M, d, Y', strtotime($role->created_at))}}</td>
                 <td>
                   <div class="btn-group" role="group">
                     <a href="#" 
@@ -74,6 +75,7 @@
                   </div>
                 </td>
               </tr>
+              @endforeach
             </tbody>
           </table>
           
