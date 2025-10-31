@@ -22,7 +22,7 @@ Route::get('/', function () {
 // Route::get('roles/edit', [RoleController::class, 'edit'])->name('roles.edit');
 
 Route::resource('roles', RoleController::class);
-Route::resource('practitioners', PractitionerController::class);
+//Route::resource('practitioners', PractitionerController::class);
 
 
 
@@ -37,6 +37,8 @@ Route::get('testabout', function () {
 Route::get('testhome', function () {
     return view('test.home');
 });
+
+
 
 Route::get('/', function () {
     return view('frontend.home');
