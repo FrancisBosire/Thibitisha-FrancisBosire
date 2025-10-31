@@ -16,7 +16,7 @@ class RoleController extends Controller
         //get all roles
         $roles = Role::all();
         //return the view with roles
-        return view('roles.index', compact('roles'));
+        return view('roles.index', ['roles' => $roles]);
     }
 
     /**
@@ -24,7 +24,7 @@ class RoleController extends Controller
      */
     public function create()
     {
-        //
+        return view('roles.create');
     }
 
     /**
@@ -32,7 +32,10 @@ class RoleController extends Controller
      */
     public function store(StoreRoleRequest $request)
     {
-        //
+         Role::create($request->only(['name', 'description']));
+        return redirect()->
+                route('roles.index')
+                    ->with('success', 'Role Created');
     }
 
     /**
