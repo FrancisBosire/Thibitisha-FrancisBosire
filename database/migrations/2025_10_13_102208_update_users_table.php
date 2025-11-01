@@ -22,7 +22,8 @@ return new class extends Migration
     public function down(): void
     {
         schema::table('users', function (Blueprint $table) {
-            $table->dropConstrainedForeignIdFor(['role_id']);
+           $table->dropConstrainedForeignId('role_id');
+
             //$table->dropColumn('role_id');
         });
     }
