@@ -46,7 +46,7 @@
                 <td>{{$role->name}}</td>
                 <td>{{$role->description}}</td>
                 <td>
-                  <span class="badge bg-success">2</span>
+                  <span class="badge bg-success">{{ $role->users()->count() }}</span>
                 </td>
                 <td>{{date('M, d, Y', strtotime($role->created_at))}}</td>
                 <td>

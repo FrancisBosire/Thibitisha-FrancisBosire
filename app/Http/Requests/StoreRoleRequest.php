@@ -22,7 +22,8 @@ class StoreRoleRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'name' => 'required|alpha|max:7|unique:roles',
+            'description' => ['max:10', 'required']
         ];
     }
 }

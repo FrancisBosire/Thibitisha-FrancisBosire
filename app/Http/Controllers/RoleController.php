@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreRoleRequest;
 use App\Http\Requests\UpdateRoleRequest;
 use App\Models\Role;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Log;
 
 class RoleController extends Controller
 {
@@ -50,7 +52,9 @@ class RoleController extends Controller
      */
     public function edit(Role $role)
     {
-        //
+        //route model binding
+        //$role = $currentRole;
+        return view('roles.edit', compact('role'));
     }
 
     /**
@@ -58,7 +62,10 @@ class RoleController extends Controller
      */
     public function update(UpdateRoleRequest $request, Role $role)
     {
-        //
+        $role-> name = $request->get('name');
+        $role-> description = $request->get('description');
+        $role-> save();
+        return redirect()->route('roles.index')->with('success', 'Role updated successfully.');
     }
 
     /**
@@ -66,6 +73,19 @@ class RoleController extends Controller
      */
     public function destroy(Role $role)
     {
-        //
+        //exception handling 
+        try{
+        $role->delete();
+        return redirect()->route('roles.index')->with('success', 'Role deleted successfully.');
+    
+    }catch(QueryException $e){
+        Log::error($e);
+        return redirect()->route('roles.index')
+        ->with('error', 'Sorry, you cannot delete a role with users ');
     }
+
+    
+
+}
+
 }
