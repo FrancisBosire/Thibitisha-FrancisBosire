@@ -59,7 +59,7 @@ Route::resource('subspecialities',SubSpecialitiesController::class);
 Route::resource('institutions',InstitutionController::class);
 Route::resource('settings',SettingController::class);
 Route::resource('degrees',DegreeController::class);
-
+Route::post('users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
 
 Route::get('/', function () {
     return view('frontend.home');

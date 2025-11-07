@@ -58,4 +58,14 @@ class UserController extends Controller
         $user->delete();
         return redirect()->route('users.index')->with('success', 'User deleted successfully.');
     }
+
+    public function resetPassword(User $user)
+    {
+        $user->password = Hash::make(env('USER_DEFAULT_PASSWORD', 'th1bit1sha')); // Reset to default password
+        $user->save();
+        //@TODO:Notify user via email about password reset
+        
+
+        return redirect()->route('users.index')->with('success', 'Password reset successfully.');
+    }
 }
