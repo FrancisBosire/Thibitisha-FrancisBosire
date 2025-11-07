@@ -1,7 +1,15 @@
 <?php
 
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\InstitutionController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\PractitionerController;
+use App\Http\Controllers\SettingController;
+use App\Http\Controllers\StatusesController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\DegreeController;
+use App\Http\Controllers\SpecialitiesController;
+use App\Http\Controllers\SubSpecialitiesController;
 use Illuminate\Support\Facades\Route;
 
 //SYNTAX
@@ -38,6 +46,17 @@ Route::get('testhome', function () {
     return view('test.home');
 });
 
+
+Route::resource('roles', RoleController::class);
+Route::resource('users',UserController::class);
+Route::resource('practitioners',PractitionerController::class);
+Route::resource('contacts',ContactController::class);
+Route::resource('statuses',StatusesController::class);
+Route::resource('specialities',SpecialitiesController::class);
+Route::resource('subspecialities',SubSpecialitiesController::class);
+Route::resource('institutions',InstitutionController::class);
+Route::resource('settings',SettingController::class);
+Route::resource('degrees',DegreeController::class);
 
 
 Route::get('/', function () {
