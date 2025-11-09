@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Rules\TwoNames;
+
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreRoleRequest extends FormRequest
@@ -23,9 +23,8 @@ class StoreRoleRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'max:20', new TwoNames()],
-            'email'=>['required','email','unique:users'],
-            'role' => ['integer', 'required']
+           'name' => ['required', 'string', 'max:50', 'unique:roles,name'],
+            'description' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

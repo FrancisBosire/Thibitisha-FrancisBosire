@@ -12,7 +12,7 @@ class Institution extends Model
 {
     /** @use HasFactory<\Database\Factories\InstitutionFactory> */
     use HasFactory;
-    protected $fillable = [];
+    protected $fillable = ['name', 'abbrev'];
     public function qualifications(): HasMany
     {
         return $this->hasMany(Qualification::class);
