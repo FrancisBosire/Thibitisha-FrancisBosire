@@ -8,6 +8,8 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
+
 
 class UserController extends Controller
 {
@@ -68,5 +70,35 @@ class UserController extends Controller
             ->with('success', 'User Password Reset Succesfully');
 
         return redirect()->route('users.index')->with('success', 'Password reset successfully.');
+    }
+    public function login()
+    {
+        return view('auth.login');
+    }
+    public function authenticate(Request $request)
+    {
+        //validate 
+     $request->validate([
+         'email' => 'required|email',
+         'password' => 'required'
+     ]);
+         //get credentials  
+        $credentials = $request->only('email', 'password');
+        
+        //try login
+        if (Auth::attempt($credentials)) {
+            //redirect to intended page
+            return redirect()->intended('/users');
+        } else {
+            //back to login with error message
+            return redirect()->route('login')->withErrors(['General' => 'Wrong email and/or password']);
+        }
+    }
+    public function logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        return redirect()->route('login');
     }
 }

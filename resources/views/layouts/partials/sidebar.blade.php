@@ -5,7 +5,7 @@
         <!--begin::Brand Link-->
         <a href="{{ URL::to('/') }}" class="brand-link">
             <!--begin::Brand Image-->
-            <img src="{{ asset('adminlte/assets/img/thibitisha.png') }}" alt="Thibitisha Logo"
+            <img src="{{ asset('images/logo.png') }}" alt="Thibitisha Logo"
                 class="brand-image opacity-75 shadow" />
             <!--end::Brand Image-->
             <!--begin::Brand Text-->
