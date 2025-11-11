@@ -6,6 +6,7 @@ use App\Http\Requests\StoreSpecialityRequest;
 use App\Http\Requests\UpdateSpecialityRequest;
 use Illuminate\Http\Request;
 use App\Models\Speciality;
+use App\Rules\AlphaSpaces;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Log;
 
@@ -13,8 +14,22 @@ class SpecialitiesController extends Controller
 {
   public function index()
   {
-      $specialities = Speciality::query()->sortable()->paginate(env('PAGINATION_COUNT', 10));
-      return view('specialities.index', compact('specialities'));
+    $search = trim(request('search'));
+        //check if search query exists
+        if (request()->has('search')) {
+
+            //validate
+            $valid = request()->validate([
+                'search' => [ new AlphaSpaces()],
+            ]);
+            // get search query
+            $specialities = Speciality::where('name', 'like', "%$search%")->sortable()->paginate(env('PAGINATION_COUNT', 10));
+            return view('specialities.index', compact('specialities'));
+        }else{
+            $specialities = Speciality::query()->sortable()->paginate(env('PAGINATION_COUNT', 10));
+            return view('specialities.index', compact('specialities'));
+
+        }
   }
 
   public function create()
