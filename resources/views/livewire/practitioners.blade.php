@@ -49,8 +49,7 @@
                         @foreach ($qualifications as $qualification)
                             <li>
                                 {{ $qualification->degree->name }}
-                                from {{
-                                $qualification->institution ? $qualification->institution->name : 'N/A' }}
+                                from {{ $qualification->institution ? $qualification->institution->name : 'N/A' }}
                                 ({{ $qualification->year_awarded }})
                             </li>
                         @endforeach
@@ -67,71 +66,150 @@
             </div>
         </div>
     @endif
-    
-    {{-- practitioners table --}}
-    @if (!$showForm && !$showView)
-    <div class="card card-warning card-outline mb-4">
+
+    {{-- ADD FORM --}}
+    @if ($showForm)
+    <div class="card card-primary card-outline mb-4">
         <div class="card-header">
-            <h3>Practitioners List</h3>
-            <div class="card-tools">
-                <input wire:model.live.debounce.200ms="search" type="text" class="form-control"
-                    placeholder="Search Practitioners">
-            </div>
+            <h5>{{ $isEditing ? 'Edit' : 'Add New' }} Practitioner</h5>
         </div>
-
         <div class="card-body">
-            <table class="table table-bordered table-striped">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Name</th>
-                        <th>Reg. No.</th>
-                        <th>Status</th>
-                        <th>Speciality</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($practitioners as $practitioner)
-                        <tr>
-                            <td>{{ $loop->iteration }}</td>
-                            <td>{{ $practitioner->full_name }}</td>
-                            <td>{{ $practitioner->registration_number }}</td>
-                            <td>{{ $practitioner->status->name ?? 'N/A' }}</td>
-                            <td>{{ $practitioner->speciality->name ?? 'N/A' }}</td>
-                            <td>
-                                <button wire:click="viewOne({{ $practitioner->id }})" class="btn btn-sm btn-info"
-                                    title="View">
-                                    <i class="bi bi-eye"></i>
-                                </button>
+            <form wire:submit.prevent="{{ $isEditing ? 'update' : 'store' }}">
+                
+                <!-- Registration Number (readonly) -->
+                <div class="mb-3">
+                    <label class="form-label">Registration Number</label>
+                    <input type="text" 
+                           class="form-control" 
+                           wire:model="registration_number" 
+                           readonly>
+                </div>
 
-                                @if ($practitioner->status->name !== 'ACTIVE')
-                                    <button wire:click="activate({{ $practitioner->id }})"
-                                        class="btn btn-sm btn-success" title="Activate">
-                                        <i class="bi bi-check-circle"></i>
-                                    </button>
-                                @else
-                                    <button wire:click="deactivate({{ $practitioner->id }})"
-                                        class="btn btn-sm btn-secondary" title="Deactivate">
-                                        <i class="bi bi-x-circle"></i>
-                                    </button>
-                                @endif
+                <!-- Full Name -->
+                <div class="mb-3">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" 
+                           class="form-control @error('full_name') is-invalid @enderror" 
+                           wire:model="full_name" 
+                           placeholder="Enter full name">
+                    @error('full_name')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
 
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5" class="text-center">No practitioners found</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                <!-- Photo Upload -->
+                <div class="mb-3">
+                    <label class="form-label">Photo</label>
+                    <input type="file" 
+                           class="form-control @error('profile_photo_url') is-invalid @enderror" 
+                           wire:model="profile_photo_url">
+                    @error('profile_photo_url')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
 
-        <div class="card-footer">
-            {{ $practitioners->links() }}
+                <!-- Status Dropdown -->
+                <div class="mb-3">
+                    <label class="form-label">Status</label>
+                    <select class="form-select @error('status_id') is-invalid @enderror" 
+                            wire:model="status_id">
+                        <option value="">Select Status</option>
+                        @foreach ($statuses as $status)
+                            <option value="{{ $status->id }}">{{ $status->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('status_id')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        {{ $isEditing ? 'Update' : 'Create' }}
+                    </button>
+                    <button type="button" wire:click="cancel" class="btn btn-secondary">
+                        Cancel
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
+@endif
+
+
+    {{-- practitioners table --}}
+    @if (!$showForm && !$showView)
+        <div class="card card-warning card-outline mb-4">
+            <div class="card-header">
+                <h3>Practitioners List</h3>
+
+                <div class="card-tools">
+                    <button wire:click="add" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus-circle"></i> Add New Practitioner
+                    </button>
+                    <div class="d-inline-block me-2">
+                        <input wire:model.live.debounce.200ms="search" type="text" class="form-control"
+                            placeholder="Search Practitioners">
+                    </div>
+
+
+
+                </div>
+            </div>
+
+            <div class="card-body">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Reg. No.</th>
+                            <th>Status</th>
+                            <th>Speciality</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($practitioners as $practitioner)
+                            <tr>
+                                <td>{{ $loop->iteration }}</td>
+                                <td>{{ $practitioner->full_name }}</td>
+                                <td>{{ $practitioner->registration_number }}</td>
+                                <td>{{ $practitioner->status->name ?? 'N/A' }}</td>
+                                <td>{{ $practitioner->speciality->name ?? 'N/A' }}</td>
+                                <td>
+                                    <button wire:click="viewOne({{ $practitioner->id }})" class="btn btn-sm btn-info"
+                                        title="View">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+
+                                    @if ($practitioner->status->name !== 'ACTIVE')
+                                        <button wire:click="activate({{ $practitioner->id }})"
+                                            class="btn btn-sm btn-success" title="Activate">
+                                            <i class="bi bi-check-circle"></i>
+                                        </button>
+                                    @else
+                                        <button wire:click="deactivate({{ $practitioner->id }})"
+                                            class="btn btn-sm btn-secondary" title="Deactivate">
+                                            <i class="bi bi-x-circle"></i>
+                                        </button>
+                                    @endif
+
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="text-center">No practitioners found</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card-footer">
+                {{ $practitioners->links() }}
+            </div>
+        </div>
     @endif
 </div>
-    
