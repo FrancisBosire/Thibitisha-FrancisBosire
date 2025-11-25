@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Practitioner;
+use App\Models\VerificationLog;
 
 class DashboardController extends Controller
 {
@@ -26,9 +27,15 @@ class DashboardController extends Controller
         })
         ->count();
 
+        //successful verifications
+        $successfulVerifications = VerificationLog::where('is_valid', true)->count();
+        $failedVerifications = VerificationLog::where('is_valid', false)->count();
+
         return view('dashboard.index', compact(
             'generalPractitioners',
-            'specialistPractitioners'
+            'specialistPractitioners',
+            'successfulVerifications',
+            'failedVerifications'
         ));
     }
 }

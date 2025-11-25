@@ -48,11 +48,11 @@
         <div class="col-lg-3 col-6">
             <div class="small-box text-bg-warning">
                 <div class="inner">
-                    <h3>3</h3>
+                    <h3>{{number_format($successfulVerifications)}}</h3>
                     <p>Successful Verification(s)</p>
                 </div>
                 <i class="small-box-icon bi bi-check-circle"></i>
-                <a href="#"
+                <a href="{{ url('/verify') }}"
                     class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">
                     More info <i class="bi bi-link-45deg"></i>
                 </a>
@@ -64,11 +64,11 @@
             <!--begin::Small Box Widget 1-->
             <div class="small-box text-bg-danger">
                 <div class="inner">
-                    <h3>4</h3>
+                    <h3>{{number_format($failedVerifications)}}</h3>
                     <p>Failed Verification(s)</p>
                 </div>
                 <i class="small-box-icon bi bi-x-circle"></i>
-                <a href="#"
+                <a href=" {{ url('/verify') }}"
                     class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">
                     More info <i class="bi bi-link-45deg"></i>
                 </a>
