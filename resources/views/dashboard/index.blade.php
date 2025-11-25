@@ -48,7 +48,7 @@
         <div class="col-lg-3 col-6">
             <div class="small-box text-bg-warning">
                 <div class="inner">
-                    <h3>{{number_format($successfulVerifications)}}</h3>
+                    <h3>{{ number_format($successfulVerifications) }}</h3>
                     <p>Successful Verification(s)</p>
                 </div>
                 <i class="small-box-icon bi bi-check-circle"></i>
@@ -64,7 +64,7 @@
             <!--begin::Small Box Widget 1-->
             <div class="small-box text-bg-danger">
                 <div class="inner">
-                    <h3>{{number_format($failedVerifications)}}</h3>
+                    <h3>{{ number_format($failedVerifications) }}</h3>
                     <p>Failed Verification(s)</p>
                 </div>
                 <i class="small-box-icon bi bi-x-circle"></i>
@@ -107,5 +107,53 @@
 @endsection
 {{-- Page-specific Scripts --}}
 @push('scripts')
-      <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+ <script>
+        var practitionerDistribution = {
+            chart: {
+                type: 'pie',
+                height: 350,
+                toolbar: {
+                    show: true,
+                    tools: {
+                        download: true,
+                        selection: false,
+                        zoom: false,
+                        zoomin: false,
+                        zoomout: false,
+                        pan: false,
+                        reset: false
+                    }
+                }
+            },
+            series: {!! json_encode(array_values($practitionerDistributionByStatus))  !!},
+            labels: {!! json_encode(array_keys($practitionerDistributionByStatus))  !!},
+            responsive: [{
+                breakpoint: 480,
+                options: {
+                    chart: { width: 300 },
+                    legend: { position: 'bottom' }
+                }
+            }],
+            legend: {
+                position: 'right',
+                offsetY: 0
+            },
+            tooltip: {
+                y: {
+                    formatter: function(val) {
+                        return val + " items";
+                    }
+                }
+            }
+        };
+
+        var practitionerChart = new ApexCharts(
+            document.querySelector("#practitioner-chart"),
+            practitionerDistribution
+        );
+
+        practitionerChart.render();
+    </script>
 @endpush
