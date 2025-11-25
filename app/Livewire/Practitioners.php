@@ -56,7 +56,7 @@ class Practitioners extends Component
             ->orderBy($this->orderField, $this->orderDirection)
             ->paginate(10);
 
-        return view('livewire.practitioners', compact('practitioners', 'statuses' , 'specialities', 'subSpecialities', 'degrees', 'institutions'));
+        return view('livewire.practitioners', compact('practitioners', 'statuses', 'specialities', 'subSpecialities', 'degrees', 'institutions'));
     }
 
     public function activate($id)
@@ -162,16 +162,22 @@ class Practitioners extends Component
         $practitioner->date_of_registration = now();
         $practitioner->save();
 
-        // Save qualifications
-        foreach ($this->qualifications_array as $qualificationData) {
-            if (isset($qualificationData['degree_id'], $qualificationData['institution_id'], $qualificationData['year_awarded'])) {
-                $practitioner->qualifications()->create([
-                    'degree_id' => $qualificationData['degree_id'],
-                    'institution_id' => $qualificationData['institution_id'],
-                    'year_awarded' => $qualificationData['year_awarded'],
-                ]);
-            }
-        }
+       // Save qualifications
+foreach ($this->qualifications_array as $qualificationData) {
+    // Validate that these are NOT empty and are numeric
+    if (!empty($qualificationData['degree_id']) &&
+        !empty($qualificationData['institution_id']) &&
+        !empty($qualificationData['year_awarded'])
+    ) {
+
+        $practitioner->qualifications()->create([
+            'degree_id'      => (int) $qualificationData['degree_id'],
+            'institution_id' => (int) $qualificationData['institution_id'],
+            'year_awarded'   => (int) $qualificationData['year_awarded'],
+        ]);
+    }
+}
+
 
         $this->reset();
         $this->resetValidation();
@@ -181,8 +187,23 @@ class Practitioners extends Component
     }
 
     public function updatedSpecialityId()
-{
-    $this->subSpecialities = SubSpeciality::where('speciality_id', $this->specialityId)->get();
-    $this->subSpecialityId = null; // Reset sub-speciality selection
-}
+    {
+        $this->subSpecialities = SubSpeciality::where('speciality_id', $this->specialityId)->get();
+        $this->subSpecialityId = null; // Reset sub-speciality selection
+    }
+
+    public function addQualification()
+    {
+        $this->qualifications_array[] = [
+            'degree_id' => '',
+            'institution_id' => '',
+            'year_awarded' => '',
+        ];
+    }
+
+    public function removeQualification($index)
+    {
+        unset($this->qualifications_array[$index]);
+        $this->qualifications_array = array_values($this->qualifications_array);
+    }
 }
