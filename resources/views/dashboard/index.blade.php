@@ -1,0 +1,111 @@
+@extends('layouts.admin')
+
+{{-- Page Title in Browser Tab --}}
+@section('title', 'Dashboard')
+
+{{-- Page Heading --}}
+@section('page-title', 'Dashboard')
+
+{{-- Breadcrumb --}}
+@section('breadcrumb')
+    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
+@endsection
+
+{{-- Main Content --}}
+@section('content')
+    {{-- counts --}}
+    <div class="row">
+        {{-- General Practitioners --}}
+        <div class="col-lg-3 col-6">
+            <div class="small-box text-bg-primary">
+                <div class="inner">
+                    <h3>{{ number_format($generalPractitioners) }}</h3>
+                    <p>General Practitioners</p>
+                </div>
+                <i class="small-box-icon bi bi-person-badge"></i>
+                <a href="{{ route('practitioners.index') }}"
+                    class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">
+                    More info <i class="bi bi-link-45deg"></i>
+                </a>
+            </div>
+        </div>
+        {{-- Specialists Practitioners --}}
+        <div class="col-lg-3 col-6">
+            <div class="small-box text-bg-success">
+                <div class="inner">
+                    <h3>{{ number_format($specialistPractitioners) }}</h3>
+                    <p>Specialists</p>
+                </div>
+                <i class="small-box-icon bi bi-mortarboard"></i>
+                <a href="{{ route('practitioners.index') }}"
+                    class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">
+                    More info <i class="bi bi-link-45deg"></i>
+                </a>
+            </div>
+            <!--end::Small Box Widget 1-->
+        </div>
+        {{-- Successful Verifications --}}
+        <div class="col-lg-3 col-6">
+            <div class="small-box text-bg-warning">
+                <div class="inner">
+                    <h3>3</h3>
+                    <p>Successful Verification(s)</p>
+                </div>
+                <i class="small-box-icon bi bi-check-circle"></i>
+                <a href="#"
+                    class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">
+                    More info <i class="bi bi-link-45deg"></i>
+                </a>
+            </div>
+            <!--end::Small Box Widget 1-->
+        </div>
+        {{-- Failed Verifications --}}
+        <div class="col-lg-3 col-6">
+            <!--begin::Small Box Widget 1-->
+            <div class="small-box text-bg-danger">
+                <div class="inner">
+                    <h3>4</h3>
+                    <p>Failed Verification(s)</p>
+                </div>
+                <i class="small-box-icon bi bi-x-circle"></i>
+                <a href="#"
+                    class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">
+                    More info <i class="bi bi-link-45deg"></i>
+                </a>
+            </div>
+            <!--end::Small Box Widget 1-->
+        </div>
+    </div>
+    <div class="row">
+        {{-- chart example1 (practitioner distribution summary) --}}
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-body">
+                    <div id="practitioner-chart"></div>
+                </div>
+            </div>
+        </div>
+        {{-- chart example2 (verification summary) --}}
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-body">
+                    <div id="verification-chart"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-4">
+        {{-- chart example3 (specialist distribution) --}}
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-body">
+                    <div id="specialist-chart"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection
+{{-- Page-specific Scripts --}}
+@push('scripts')
+      <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+@endpush

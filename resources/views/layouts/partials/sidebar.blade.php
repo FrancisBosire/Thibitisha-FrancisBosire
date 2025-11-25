@@ -24,7 +24,7 @@
                 aria-label="Main navigation" data-accordion="false">
                 {{-- Dashboard --}}
                 <li class="nav-item">
-                    <a href="{{ URL::to('/') }}" class="nav-link active">
+                    <a href="{{ URL::to('/dashboard') }}" class="nav-link active">
                         <i class="nav-icon bi bi-speedometer"></i>
                         <p>Dashboard</p>
                     </a>

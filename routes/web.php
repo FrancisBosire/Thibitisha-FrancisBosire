@@ -11,8 +11,12 @@ use App\Http\Controllers\DegreeController;
 use App\Http\Controllers\QualificationController;
 use App\Http\Controllers\SpecialitiesController;
 use App\Http\Controllers\SubSpecialitiesController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\VerificationLogController;
+use App\Models\VerificationLog;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
+use SebastianBergmann\CodeCoverage\Report\Html\Dashboard;
 
 //SYNTAX
 //Method, Route name, CallBack/Controller, Action
@@ -92,7 +96,8 @@ Route::resource('settings',SettingController::class);
 Route::resource('degrees',DegreeController::class);
 Route::post('users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
 Route::post('logout',[UserController::class,'logout'])->name('logout');
-
+Route::get('dashboard',[DashboardController::class,'index'])->name('dashboard');
+Route::resource('verification',VerificationLogController::class);
 
 });
 
