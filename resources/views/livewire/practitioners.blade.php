@@ -100,6 +100,23 @@
                         @error('profile_photo_url')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
+                        <div wire:loading wire:target="profile_photo_url">
+                            <small class="text-muted">Uploading...</small>
+                        </div>
+                        @if ($profile_photo_url)
+                            <div class="mt-2">
+                                <label class="form-label">Preview:</label>
+                                <div>
+                                    @if (is_object($profile_photo_url))
+                                        <img src="{{ $profile_photo_url->temporaryUrl() }}" class="img-thumbnail"
+                                            width="150">
+                                    @elseif($profile_photo_url)
+                                        <img src="{{ asset('storage/' . $profile_photo_url) }}" class="img-thumbnail"
+                                            width="150">
+                                    @endif
+                                </div>
+                            </div>
+                        @endif
                     </div>
 
                     <!-- Status Dropdown -->
@@ -204,8 +221,13 @@
 
                     <!-- Action Buttons -->
                     <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">
-                            {{ $isEditing ? 'Update' : 'Create' }}
+                        <button type="submit" class="btn btn-primary" wire:loading.attr="disabled">
+                            <span wire:loading.remove wire:target="store,update">
+                                {{ $isEditing ? 'Update' : 'Create' }}
+                            </span>
+                            <span wire:loading wire:target="store,update">
+                                <span class="spinner-border spinner-border-sm"></span> Saving...
+                            </span>
                         </button>
                         <button type="button" wire:click="cancel" class="btn btn-secondary">
                             Cancel
@@ -230,10 +252,10 @@
                     <div class="d-inline-block me-2">
                         <input wire:model.live.debounce.200ms="search" type="text" class="form-control"
                             placeholder="Search Practitioners">
+                        <div wire:loading wire:target="search">
+                            <small class="text-muted">Searching...</small>
+                        </div>
                     </div>
-
-
-
                 </div>
             </div>
 
@@ -242,8 +264,26 @@
                     <thead>
                         <tr>
                             <th>ID</th>
-                            <th>Name</th>
-                            <th>Reg. No.</th>
+                            <th wire:click="sortBy('full_name')" style="cursor: pointer;">
+                                Name
+                                @if ($orderField === 'full_name')
+                                    @if ($orderDirection === 'asc')
+                                        <i class="bi bi-arrow-up-short"></i>
+                                    @else
+                                        <i class="bi bi-arrow-down-short"></i>
+                                    @endif
+                                @endif
+                            </th>
+                            <th wire:click="sortBy('registration_number')" style="cursor: pointer;">
+                                Reg. No.
+                                @if ($orderField === 'registration_number')
+                                    @if ($orderDirection === 'asc')
+                                        <i class="bi bi-arrow-up-short"></i>
+                                    @else
+                                        <i class="bi bi-arrow-down-short"></i>
+                                    @endif
+                                @endif
+                            </th>
                             <th>Status</th>
                             <th>Speciality</th>
                             <th>Actions</th>
@@ -262,6 +302,10 @@
                                         title="View">
                                         <i class="bi bi-eye"></i>
                                     </button>
+                                    <button wire:click="edit({{ $practitioner->id }})" class="btn btn-sm btn-warning"
+                                        title="Edit">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </button>
 
                                     @if ($practitioner->status->name !== 'ACTIVE')
                                         <button wire:click="activate({{ $practitioner->id }})"
@@ -279,7 +323,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="text-center">No practitioners found</td>
+                                <td colspan="6" class="text-center">No practitioners found</td>
                             </tr>
                         @endforelse
                     </tbody>

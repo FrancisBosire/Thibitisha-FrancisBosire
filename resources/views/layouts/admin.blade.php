@@ -2,6 +2,7 @@
 <html lang="en">
   <!--begin::Head-->
   <head>
+    @livewireStyles
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <title>@yield('title', 'Thibitisha | Dashboard')</title>
     
@@ -171,6 +172,7 @@
     @stack('scripts')
     
     <!--end::Script-->
+    @livewireScripts
   </body>
   <!--end::Body-->
 </html>

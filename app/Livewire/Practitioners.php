@@ -11,12 +11,21 @@ use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Degree;
 use App\Models\Institution;
+use Illuminate\Support\Facades\DB;
 
 class Practitioners extends Component
 {
     use WithPagination, WithFileUploads;
 
     protected $paginationTheme = 'bootstrap';
+    protected $messages = [
+    'full_name.required' => 'Full name is required.',
+    'full_name.max' => 'Full name cannot exceed 255 characters.',
+    'status_id.required' => 'Status is required.',
+    'status_id.exists' => 'Selected status is invalid.',
+    'profile_photo_url.image' => 'File must be an image.',
+    'profile_photo_url.max' => 'Image size cannot exceed 5MB.',
+];
 
     public $search = '';
     public $orderField = 'full_name';
@@ -38,7 +47,6 @@ class Practitioners extends Component
     {
         $searchString = $this->search;
 
-        $statuses = Status::all();
         $statuses = Status::all();
         $specialities = Speciality::all();
         $subSpecialities = $this->subSpecialities;
@@ -121,10 +129,12 @@ class Practitioners extends Component
     }
 
     public function cancel()
-    {
-        $this->reset();
-        $this->showForm = false;
-    }
+{
+    $this->reset();
+    $this->isEditing = false;
+    $this->showForm = false;
+}
+
     public function rules()
     {
         return [
@@ -137,55 +147,62 @@ class Practitioners extends Component
         ];
     }
     public function store()
-    {
+{
+    try {
         $this->validate();
 
-        $photoPath = null;
+        DB::beginTransaction();
 
-        // Handle photo upload
+        $photoPath = null;
         if ($this->profile_photo_url) {
             Storage::disk('public')->makeDirectory('profile_photos');
             $photoPath = $this->profile_photo_url->store('profile_photos', 'public');
         }
 
-        // Create practitioner
         $practitioner = new Practitioner();
         $practitioner->registration_number = $this->registration_number;
         $practitioner->full_name = $this->full_name;
         $practitioner->profile_photo_url = $photoPath;
         $practitioner->status_id = $this->status_id;
-
-        // Set default specialities if not provided
-        $practitioner->speciality_id = $this->specialityId ?? Speciality::where('name', 'UNKNOWN')->first()->id;
-        $practitioner->sub_speciality_id = $this->subSpecialityId ?? SubSpeciality::where('name', 'UNKNOWN')->first()->id;
-
+        $practitioner->speciality_id = $this->specialityId ?? 
+            Speciality::where('name', 'UNKNOWN')->first()->id;
+        $practitioner->sub_speciality_id = $this->subSpecialityId ?? 
+            SubSpeciality::where('name', 'UNKNOWN')->first()->id;
         $practitioner->date_of_registration = now();
         $practitioner->save();
 
-       // Save qualifications
-foreach ($this->qualifications_array as $qualificationData) {
-    // Validate that these are NOT empty and are numeric
-    if (!empty($qualificationData['degree_id']) &&
-        !empty($qualificationData['institution_id']) &&
-        !empty($qualificationData['year_awarded'])
-    ) {
+        // Save qualifications
+        foreach ($this->qualifications_array as $qualificationData) {
+            if (isset($qualificationData['degree_id'], 
+                      $qualificationData['institution_id'], 
+                      $qualificationData['year_awarded'])) {
+                $practitioner->qualifications()->create([
+                    'degree_id' => $qualificationData['degree_id'],
+                    'institution_id' => $qualificationData['institution_id'],
+                    'year_awarded' => $qualificationData['year_awarded'],
+                ]);
+            }
+        }
 
-        $practitioner->qualifications()->create([
-            'degree_id'      => (int) $qualificationData['degree_id'],
-            'institution_id' => (int) $qualificationData['institution_id'],
-            'year_awarded'   => (int) $qualificationData['year_awarded'],
-        ]);
-    }
-}
-
+        DB::commit();
 
         $this->reset();
         $this->resetValidation();
         $this->showForm = false;
 
         session()->flash('success', 'Practitioner Created Successfully');
+        
+    } catch (\Exception $e) {
+        DB::rollBack();
+        
+        // Clean up uploaded file if exists
+        if ($photoPath) {
+            Storage::disk('public')->delete($photoPath);
+        }
+        
+        session()->flash('error', 'Error creating practitioner: ' . $e->getMessage());
     }
-
+}
     public function updatedSpecialityId()
     {
         $this->subSpecialities = SubSpeciality::where('speciality_id', $this->specialityId)->get();
@@ -206,4 +223,79 @@ foreach ($this->qualifications_array as $qualificationData) {
         unset($this->qualifications_array[$index]);
         $this->qualifications_array = array_values($this->qualifications_array);
     }
+    public function edit($id)
+{
+    $practitioner = Practitioner::with('qualifications')->findOrFail($id);
+
+    $this->id = $practitioner->id;
+    $this->registration_number = $practitioner->registration_number;
+    $this->full_name = $practitioner->full_name;
+    $this->status_id = $practitioner->status_id;
+    $this->specialityId = $practitioner->speciality_id;
+    $this->subSpecialityId = $practitioner->sub_speciality_id;
+
+    // Load existing qualifications
+    $this->qualifications_array = $practitioner->qualifications->map(function($q) {
+        return [
+            'degree_id' => $q->degree_id,
+            'institution_id' => $q->institution_id,
+            'year_awarded' => $q->year_awarded,
+        ];
+    })->toArray();
+
+    $this->isEditing = true;
+    $this->showForm = true;
+}
+
+public function update()
+{
+    $this->validate();
+
+    $practitioner = Practitioner::findOrFail($this->id);
+
+    // Handle photo update
+    if ($this->profile_photo_url && is_object($this->profile_photo_url)) {
+        if ($practitioner->profile_photo_url) {
+            Storage::disk('public')->delete($practitioner->profile_photo_url);
+        }
+        $photoPath = $this->profile_photo_url->store('profile_photos', 'public');
+        $practitioner->profile_photo_url = $photoPath;
+    }
+
+    $practitioner->full_name = $this->full_name;
+    $practitioner->status_id = $this->status_id;
+    $practitioner->speciality_id = $this->specialityId;
+    $practitioner->sub_speciality_id = $this->subSpecialityId;
+    $practitioner->save();
+
+    // Update qualifications
+    $practitioner->qualifications()->delete();
+    foreach ($this->qualifications_array as $qualificationData) {
+        if (isset($qualificationData['degree_id'], 
+                  $qualificationData['institution_id'], 
+                  $qualificationData['year_awarded'])) {
+            $practitioner->qualifications()->create([
+                'degree_id' => $qualificationData['degree_id'],
+                'institution_id' => $qualificationData['institution_id'],
+                'year_awarded' => $qualificationData['year_awarded'],
+            ]);
+        }
+    }
+
+    $this->reset();
+    $this->resetValidation();
+    $this->showForm = false;
+
+    session()->flash('success', 'Practitioner Updated Successfully');
+}
+    public function sortBy($field)
+{
+    if ($this->orderField === $field) {
+        $this->orderDirection = $this->orderDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+        $this->orderField = $field;
+        $this->orderDirection = 'asc';
+    }
+}
+
 }

@@ -13,16 +13,25 @@
                 Enter the practitioner’s license number below to confirm their registration status.
             </p>
 
-            <form class="mt-3">
+            <!-- Updated Form -->
+            <form method="POST" action="{{ route('verify.check') }}" class="mt-3">
+                @csrf
                 <div class="mb-3 text-start">
                     <label for="licenseNumber" class="form-label fw-semibold">License Number</label>
-                    <input type="text" id="licenseNumber" class="form-control" placeholder="e.g., MD-24567" required>
+                    <input type="text" id="licenseNumber" name="registration_number" class="form-control" placeholder="e.g., MD-24567" required>
                 </div>
 
                 <button type="submit" class="btn btn-primary w-100 py-2">
                     <i class="fas fa-search me-2"></i> Verify
                 </button>
             </form>
+
+            <!-- Display Verification Result -->
+            @if(session('status'))
+                <div class="alert alert-info mt-3">
+                    {{ session('status') }}
+                </div>
+            @endif
         </div>
     </div>
 </div>

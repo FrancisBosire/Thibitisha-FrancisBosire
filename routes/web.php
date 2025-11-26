@@ -97,7 +97,8 @@ Route::resource('degrees',DegreeController::class);
 Route::post('users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
 Route::post('logout',[UserController::class,'logout'])->name('logout');
 Route::get('dashboard',[DashboardController::class,'index'])->name('dashboard');
-Route::resource('verification',VerificationLogController::class);
+Route::post('/verify', [VerificationLogController::class, 'checkVerification'])->name('verify.check');
+
 
 });
 
