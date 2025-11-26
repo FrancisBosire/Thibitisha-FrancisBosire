@@ -218,5 +218,60 @@
         );
 
         verificationChart.render();
+
+        // Specialist Distribution Chart
+        var specialistDistribution = {
+            chart: {
+                type: 'bar',
+                height: 450,
+                toolbar: {
+                    show: true,
+                    tools: {
+                        download: true,
+                        selection: false,
+                        zoom: false,
+                        zoomin: false,
+                        zoomout: false,
+                        pan: false,
+                        reset: false
+                    }
+                }
+            },
+            title: {
+                text: "Specialist Distribution",
+                align: "center",
+                margin: 20,
+                style: {
+                fontSize: "18px",
+                fontWeight: "bold"
+                }
+            },
+            series: [{
+                name: 'Practitioners',
+                data: {!! json_encode(array_values($specialistDistributionBySpeciality)) !!}
+            }],
+           xaxis: {
+        categories: {!! json_encode(array_keys($specialistDistributionBySpeciality)) !!},
+        labels: {
+            rotate: -90,
+            style: {
+                fontSize: '12px'
+            }
+        }
+    },
+            tooltip: {
+                y: {
+                    formatter: function(val) {
+                        return val + " practitioners";
+                    }
+                }
+            }
+        };
+        var specialistChart = new ApexCharts(
+            document.querySelector("#specialist-chart"),
+            specialistDistribution
+        );
+
+        specialistChart.render();   
     </script>
 @endpush
