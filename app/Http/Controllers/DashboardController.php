@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Practitioner;
 use App\Models\VerificationLog;
 use Illuminate\Support\Facades\DB;
+use illuminate\support\Carbon;
 
 class DashboardController extends Controller
 {
@@ -43,6 +44,26 @@ class DashboardController extends Controller
             })
             ->toArray();
 
-        return view('dashboard.index', compact('generalPractitioners', 'specialistPractitioners', 'successfulVerifications', 'failedVerifications', 'practitionerDistributionByStatus'));
+            $verificationSummary = VerificationLog::
+                selectRaw(("DATE_FORMAT(verified_at, '%b-%Y') as month, count(*) as count"))
+                ->where('verified_at' , '>=', Carbon::now()->subYear())
+                ->groupBy('month')
+                ->orderBy('count', 'desc')
+                ->get();
+
+            $verificationSummary = $verificationSummary
+                ->mapWithKeys(function ($item) {
+                    return [$item->month => $item->count];
+                })
+                ->toArray();
+
+        return view('dashboard.index', compact(
+        'generalPractitioners', 
+        'specialistPractitioners', 
+        'successfulVerifications', 
+        'failedVerifications',
+         'practitionerDistributionByStatus', 
+         'verificationSummary'
+        ));
     }
 }

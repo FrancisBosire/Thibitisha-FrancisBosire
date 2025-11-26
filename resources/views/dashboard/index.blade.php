@@ -109,7 +109,7 @@
 @push('scripts')
     <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 
- <script>
+    <script>
         var practitionerDistribution = {
             chart: {
                 type: 'pie',
@@ -127,13 +127,26 @@
                     }
                 }
             },
-            series: {!! json_encode(array_values($practitionerDistributionByStatus))  !!},
-            labels: {!! json_encode(array_keys($practitionerDistributionByStatus))  !!},
+            title: {
+                text: "Practitioner Distribution",
+                align: "center",
+                margin: 20,
+                style: {
+                fontSize: "18px",
+                fontWeight: "bold"
+                }
+            },
+            series: {!! json_encode(array_values($practitionerDistributionByStatus)) !!},
+            labels: {!! json_encode(array_keys($practitionerDistributionByStatus)) !!},
             responsive: [{
                 breakpoint: 480,
                 options: {
-                    chart: { width: 300 },
-                    legend: { position: 'bottom' }
+                    chart: {
+                        width: 300
+                    },
+                    legend: {
+                        position: 'bottom'
+                    }
                 }
             }],
             legend: {
@@ -155,5 +168,55 @@
         );
 
         practitionerChart.render();
+
+
+        // Specialist Distribution Chart
+        var verificationSummary = {
+            chart: {
+                type: 'bar',
+                height: 350,
+                toolbar: {
+                    show: true,
+                    tools: {
+                        download: true,
+                        selection: false,
+                        zoom: false,
+                        zoomin: false,
+                        zoomout: false,
+                        pan: false,
+                        reset: false
+                    }
+                }
+            },
+            title: {
+                text: "Verification Summary (12 Months)",
+                align: "center",
+                margin: 20,
+                style: {
+                fontSize: "18px",
+                fontWeight: "bold"
+                }
+            },
+            series: [{
+                name: 'Verifications',
+                data: {!! json_encode(array_values($verificationSummary)) !!}
+            }],
+            xaxis: {
+                categories: {!! json_encode(array_keys($verificationSummary)) !!}
+            },
+            tooltip: {
+                y: {
+                    formatter: function(val) {
+                        return val + " verifications";
+                    }
+                }
+            }
+        };
+        var verificationChart = new ApexCharts(
+            document.querySelector("#verification-chart"),
+            verificationSummary
+        );
+
+        verificationChart.render();
     </script>
 @endpush
